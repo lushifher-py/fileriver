@@ -1,0 +1,16 @@
+#python cache OS junks
+__pycache__/
+*.pyc 
+thumbs.db
+desktop.ini
+
+#background helper files
+.vscode/
+notes/
+sandbox/
+
+#build outputs
+dist/
+build/
+*.log
+*.exe
