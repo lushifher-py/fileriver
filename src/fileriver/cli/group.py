@@ -1,3 +1,4 @@
+import sys
 import textwrap
 import click
 from rich.console import Console
@@ -60,3 +61,45 @@ class RiverGroup(click.Group):
                 console.print(cmdTable)
 
         return capture.get()
+
+    def main(self, *args, **kwargs):
+        kwargs.setdefault("standalone_mode", False)
+        try:
+            return super().main(*args, **kwargs)
+
+        except click.UsageError as err:
+            console = Console(stderr=True)
+            if err.ctx:
+                console.print()
+                usage_title = Text("Usage hint: ", style=" yellow")
+                usage_path = Text(f"{err.ctx.command_path} ...", style=" white")
+                console.print(usage_title + usage_path)
+                console.print(
+                    Text(
+                        f"Try '{err.ctx.command_path} --help' for help",
+                        style="green",
+                    )
+                )
+                console.print()
+
+            errMsg = err.format_message()
+
+            errorTitle = Text("Error: ", style="bold red")
+            errorMsg = Text(f"{errMsg}", style="white")
+            console.print(Panel(errorTitle + errorMsg, border_style="bold red"))
+
+        except click.ClickException as err:
+            console = Console(stderr=True)
+            console.print(
+                Panel(
+                    Text(err.message, style="bold red"),
+                    title="Execution Failure",
+                    border_style="red",
+                )
+            )
+            sys.exit(err.exit_code)
+
+        except click.Abort as err:
+            console = Console(stderr=True)
+            console.print("\n[bold red]Operation cancelled by user.[/bold red]")
+            sys.exit(1)
