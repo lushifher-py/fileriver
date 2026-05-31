@@ -16,7 +16,7 @@ class RiverCommand(click.Command):
         with console.capture() as capture:
             # USAGE rich renderer
             usageText = Text("Usage: ", "bold yellow")
-            uasgePath = Text(f"{ctx.command_path} [options] ", style="bold white")
+            uasgePath = Text(f"{ctx.command_path} [OPTIONS] ", style="bold white")
 
             params = self.get_params(ctx)
             arguementList = []
@@ -27,14 +27,16 @@ class RiverCommand(click.Command):
             argsText = Text()
             for args in arguementList:
                 textToken = f"{args.human_readable_name} "
-                argsText.append(textToken, style="bold white")
+                argsText.append(textToken, style="green")
 
             console.print(usageText + uasgePath + argsText)
 
+            # help rich renderer
             if self.help:
                 cleanHelp = textwrap.dedent(self.help).strip()
-                console.print(Panel(Markdown(cleanHelp), border_style="white"))
+                console.print(Panel(Markdown(cleanHelp), border_style="cyan"))
 
+            # params rich rendered
             if params:
                 optionTable = Table(show_header=False, box=None, padding=(0, 2, 0, 0))
                 optionTable.add_column(style="bold green")

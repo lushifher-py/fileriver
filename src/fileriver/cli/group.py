@@ -1,0 +1,62 @@
+import textwrap
+import click
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+from .commands import RiverCommand
+
+
+class RiverGroup(click.Group):
+    command_class = RiverCommand
+
+    def get_help(self, ctx: click.Context) -> str:
+        console = Console(force_terminal=True)
+
+        with console.capture() as capture:
+            # USAGE rich renderer
+            usageText = Text("Usage: ", style="bold yellow")
+            usagePath = Text(
+                f"{ctx.command_path} [OPTIONS] COMMAND [ARGS]...", style="white"
+            )
+            console.print(usageText + usagePath)
+            console.print()
+
+            # help rich renderer
+            if self.help:
+                cleanHelp = textwrap.dedent(self.help).strip()
+                console.print(Panel(Markdown(cleanHelp), border_style="cyan"))
+
+            # options rich renderer
+            params = self.get_params(ctx)
+            if params:
+                optionTable = Table(show_header=False, box=None, padding=(0, 2, 0, 0))
+                optionTable.add_column(style="bold green")
+                optionTable.add_column(style="dim white")
+
+                for param in params:
+                    record = param.get_help_record(ctx)
+                    if record:
+                        flag, description = record
+                        optionTable.add_row(flag, description)
+
+                console.print(Text("Options:", style="bold yellow"))
+                console.print(optionTable)
+                console.print()
+
+            # commands rich renderer
+            commands = self.commands.values()
+            if commands:
+                cmdTable = Table(show_header=False, box=None, padding=(0, 2, 0, 0))
+                cmdTable.add_column(style="bold green")
+                cmdTable.add_column(style="dim white")
+
+                for cmd in commands:
+                    record = cmd.get_short_help_str()
+                    cmdTable.add_row(cmd.name, record)
+
+                console.print(Text("Commands: ", style="bold yellow"))
+                console.print(cmdTable)
+
+        return capture.get()
