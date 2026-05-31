@@ -10,6 +10,7 @@ notes/
 sandbox/
 
 #build outputs
+fileriver.egg-info/
 dist/
 build/
 *.log
