@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def _DFSdirgen(path: Path):
+def _DFSdirgen(path: Path) -> dict:
     _name = path.name
     dirmap = {_name: {}}
 

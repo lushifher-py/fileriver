@@ -1,1 +1,1 @@
-from .dirlooker import _DFSdirgen
+from .lookinto.dfstree import _DFStree, limit_DFStree

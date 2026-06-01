@@ -1,17 +1,14 @@
 from pathlib import Path
-from pprint import pprint
 import click
+import rich
+from rich.console import Console
 from .group import RiverGroup
-from fileriver.core import _DFSdirgen
+from fileriver.core import _DFStree, limit_DFStree
 
 
-@click.group(cls=RiverGroup, invoke_without_command=True)
-@click.pass_context
-def cli(ctx: click.Context) -> None:
-    if ctx.invoked_subcommand is None:
-        helpText = ctx.get_help()
-        click.echo(helpText)
-        ctx.exit(0)
+@click.group(cls=RiverGroup)
+def cli() -> None:
+    pass
 
 
 # --------------------------lookinto-----------------------------------
@@ -20,11 +17,28 @@ def cli(ctx: click.Context) -> None:
     "source",
     type=click.Path(exists=True, file_okay=False, resolve_path=True, path_type=Path),
 )
-def lookinto(source) -> None:
+@click.option(
+    "--until",
+    "-u",
+    type=click.IntRange(min=1),
+    help="Look until recurssion level reaches this integer",
+)
+def lookinto(source, until) -> None:
     """
     This commands Looks into the given source directory
     and then generates python dictionary that replicates the given directory.\n
     Source must be a path.
     """
+    console = Console()
     goodSrc = source.expanduser()
-    pprint(_DFSdirgen(goodSrc), indent=2)
+
+    if until is None:
+        with console.status("[yellow]Looking into the directory", spinner="line"):
+            data = _DFStree(goodSrc)
+        with console.pager(styles=True):
+            console.print(data)
+    else:
+        with console.status("[yellow]Looking into the directory", spinner="line"):
+            data = limit_DFStree(goodSrc, until)
+        with console.pager(styles=True):
+            console.print(data)
