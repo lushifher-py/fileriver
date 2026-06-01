@@ -1,2 +1,5 @@
-This read-Me is a stub as this is the first pkg.
-Will be upgraded on the launch of version 2.0.0 to git-hub
+A simple tool for file management (still a stub for version 3.0.0)
+## functionality
+
+* copyfrom -> This copies the directory tree into a json file
+* lookinto -> recursively looks into the directory and prints a tree
