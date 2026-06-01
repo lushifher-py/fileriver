@@ -10,26 +10,31 @@ from rich.text import Text
 class RiverCommand(click.Command):
     """custom command object for fileriver"""
 
+    def get_usage(self, ctx: click.Context) -> Text:
+        usageText = Text("Usage: ", "bold yellow")
+        uasgePath = Text(f"{ctx.command_path} [OPTIONS] ", style="bold white")
+
+        params = self.get_params(ctx)
+        arguementList = []
+        for param in params:
+            if isinstance(param, click.Argument):
+                arguementList.append(param)
+
+        argsText = Text()
+        for args in arguementList:
+            textToken = f"{args.human_readable_name} "
+            argsText.append(textToken, style="green")
+
+        return usageText + uasgePath + argsText
+
     def get_help(self, ctx: click.Context) -> str:
         console = Console(force_terminal=True)
 
         with console.capture() as capture:
             # USAGE rich renderer
-            usageText = Text("Usage: ", "bold yellow")
-            uasgePath = Text(f"{ctx.command_path} [OPTIONS] ", style="bold white")
-
-            params = self.get_params(ctx)
-            arguementList = []
-            for param in params:
-                if isinstance(param, click.Argument):
-                    arguementList.append(param)
-
-            argsText = Text()
-            for args in arguementList:
-                textToken = f"{args.human_readable_name} "
-                argsText.append(textToken, style="green")
-
-            console.print(usageText + uasgePath + argsText)
+            usage = self.get_usage(ctx)
+            console.print(usage)
+            console.print()
 
             # help rich renderer
             if self.help:
@@ -37,6 +42,7 @@ class RiverCommand(click.Command):
                 console.print(Panel(Markdown(cleanHelp), border_style="cyan"))
 
             # params rich rendered
+            params = self.get_params(ctx)
             if params:
                 optionTable = Table(show_header=False, box=None, padding=(0, 2, 0, 0))
                 optionTable.add_column(style="bold green")

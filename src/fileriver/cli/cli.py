@@ -1,14 +1,17 @@
 from pathlib import Path
 from pprint import pprint
 import click
-from .commands import RiverCommand
 from .group import RiverGroup
 from fileriver.core import _DFSdirgen
 
 
-@click.group(cls=RiverGroup)
-def cli():
-    pass
+@click.group(cls=RiverGroup, invoke_without_command=True)
+@click.pass_context
+def cli(ctx: click.Context) -> None:
+    if ctx.invoked_subcommand is None:
+        helpText = ctx.get_help()
+        click.echo(helpText)
+        ctx.exit(0)
 
 
 # --------------------------lookinto-----------------------------------

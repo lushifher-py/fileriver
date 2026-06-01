@@ -12,6 +12,9 @@ from .commands import RiverCommand
 class RiverGroup(click.Group):
     command_class = RiverCommand
 
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(no_args_is_help=True)
+
     def get_help(self, ctx: click.Context) -> str:
         console = Console(force_terminal=True)
 
@@ -62,6 +65,16 @@ class RiverGroup(click.Group):
 
         return capture.get()
 
+    def get_error_msg(self, err: click.UsageError) -> None:
+        console = Console(stderr=True)
+        console.print()
+        errMsg = err.format_message()
+
+        errorTitle = Text("Error: ", style=" red")
+        errorMsg = Text(f"{errMsg}", style="white")
+        console.print(Panel(errorTitle + errorMsg, border_style="red"))
+        sys.exit(err.exit_code)
+
     def main(self, *args, **kwargs):
         kwargs.setdefault("standalone_mode", False)
         try:
@@ -69,24 +82,29 @@ class RiverGroup(click.Group):
 
         except click.UsageError as err:
             console = Console(stderr=True)
+
             if err.ctx:
-                console.print()
-                usage_title = Text("Usage hint: ", style=" yellow")
-                usage_path = Text(f"{err.ctx.command_path} ...", style=" white")
-                console.print(usage_title + usage_path)
-                console.print(
-                    Text(
-                        f"Try '{err.ctx.command_path} --help' for help",
-                        style="green",
+                is_naked_invocation = len(sys.argv[1:]) == 0
+
+                if is_naked_invocation:
+                    helpText = err.ctx.command.get_help(err.ctx)
+                    click.echo(helpText)
+                    sys.exit(0)
+                else:
+                    console.print()
+                    command = err.ctx.command
+                    usageText = command.get_usage(err.ctx)
+                    console.print(usageText)
+
+                    console.print(
+                        Text(
+                            f"Try '{err.ctx.command_path} --help' for help",
+                            style="green",
+                        )
                     )
-                )
-                console.print()
-
-            errMsg = err.format_message()
-
-            errorTitle = Text("Error: ", style="bold red")
-            errorMsg = Text(f"{errMsg}", style="white")
-            console.print(Panel(errorTitle + errorMsg, border_style="bold red"))
+                    self.get_error_msg(err)
+            else:
+                self.get_error_msg(err)
 
         except click.ClickException as err:
             console = Console(stderr=True)
