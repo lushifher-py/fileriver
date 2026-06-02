@@ -7,7 +7,7 @@ def limit_DFSdirgen(
     _name = path.name
     dirmap = {_name: {}}
     ignore = () if ignore is None else ignore
-    exclude = () if exclude is None else ignore
+    exclude = () if exclude is None else exclude
     level = level + 1
 
     try:
@@ -34,7 +34,7 @@ def _DFSdirgen(path: Path, ignore: tuple, exclude: tuple) -> dict:
     _name = path.name
     dirmap = {_name: {}}
     ignore = () if ignore is None else ignore
-    exclude = () if exclude is None else ignore
+    exclude = () if exclude is None else exclude
 
     try:
         for obj in path.iterdir():
